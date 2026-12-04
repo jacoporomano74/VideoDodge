@@ -24,6 +24,8 @@ Se la finestra non scappa: tieni premuto Ctrl, porta il mouse sopra il video e p
 
 In cima a `VideoDodge.ahk`: margine, distanza dai bordi, tasto di blocco, ecc.
 
+`TITLE_REGEX` è il titolo della finestra video: in Cubase in inglese e in italiano è "Video Player". Se usi Cubase in un'altra lingua puoi cambiarlo con il titolo che vedi tu, oppure scegliere la finestra a mano con **Ctrl+Alt+V**.
+
 ## Avvio automatico
 
 `Win+R` → `shell:startup` → mettici un collegamento a `VideoDodge.ahk`.

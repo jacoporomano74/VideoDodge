@@ -14,7 +14,7 @@ EDGE_PAD    := 10     ; px: distanza dai bordi dello schermo quando si sposta
 CHECK_MS    := 40     ; ogni quanti ms controllare il mouse
 COOLDOWN_MS := 350    ; pausa minima tra due spostamenti (evita "saltelli")
 HOLD_KEY    := "Ctrl" ; tasto che, tenuto premuto, blocca la finestra
-TITLE_REGEX := "i)video"            ; parola nel titolo della finestra video
+TITLE_REGEX := "i)^Video Player$"   ; titolo esatto della finestra video
 PROCESS_REGEX := "i)^(Cubase|Nuendo)" ; programma a cui appartiene
 ; -----------------------------------------------
 
