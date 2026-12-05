@@ -18,7 +18,7 @@ https://paypal.me/jacoporomano74
 
 ## Download
 
-Get the latest version here: RELEASES_LINK
+Get the latest version here: https://github.com/jacoporomano74/VideoDodge/releases/latest
 
 Then follow the guide for your computer:
 

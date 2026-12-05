@@ -8,7 +8,7 @@ On Mac, VideoDodge runs inside Hammerspoon, a free and open-source app. You don'
 
 ## Install (3 minutes)
 
-1. Download **VideoDodge-Mac.zip** from RELEASES_LINK and double-click it to unzip it.
+1. Download **VideoDodge-Mac.zip** from https://github.com/jacoporomano74/VideoDodge/releases/latest and double-click it to unzip it.
 2. Double-click **install.command**.
 3. If macOS says it can't be opened, go to **System Settings**, then **Privacy & Security**, scroll down and click **Open Anyway**. This happens because the file isn't signed by Apple. It's safe, and all the code is public on this page.
 4. A Terminal window opens. Type Y and press Enter for both questions (install Hammerspoon, start at login). If Hammerspoon is already installed, you'll only get the second one. Your Mac may ask for your password.

@@ -6,7 +6,7 @@ VideoDodge is free. If you'd like to support it, you can leave an optional tip h
 
 ## Install (2 minutes)
 
-1. Download **VideoDodge-Windows.zip** from RELEASES_LINK and unzip it.
+1. Download **VideoDodge-Windows.zip** from https://github.com/jacoporomano74/VideoDodge/releases/latest and unzip it.
 2. Move **VideoDodge.exe** to a folder where it will stay, for example C:\Users\YourName\VideoDodge. Don't leave it in Downloads: if you move or delete it later, it won't start with Windows anymore.
 3. Double-click **VideoDodge.exe**.
 4. If you see "Windows protected your PC", click **More info**, then **Run anyway**. This happens because the file isn't digitally signed (signing costs money every year). It's safe, and all the code is public on this page.
