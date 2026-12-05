@@ -25,6 +25,11 @@ global gLastSearch := 0
 
 A_IconTip := "VideoDodge - F12 accende/spegne"
 SetTimer CheckMouse, CHECK_MS
+STARTUP_LNK := A_Startup "\VideoDodge.lnk"
+A_TrayMenu.Add()
+A_TrayMenu.Add("Avvia con Windows", ToggleStartup)
+if FileExist(STARTUP_LNK)
+    A_TrayMenu.Check("Avvia con Windows")
 ShowTip("VideoDodge attivo`nF12: on/off")
 
 ; F12 = accende / spegne
@@ -117,4 +122,16 @@ GetWorkArea(x, y, &L, &T, &R, &B) {
 ShowTip(msg) {
     ToolTip msg
     SetTimer () => ToolTip(), -2000
+}
+
+ToggleStartup(ItemName, ItemPos, MyMenu) {
+    if FileExist(STARTUP_LNK) {
+        FileDelete STARTUP_LNK
+        MyMenu.Uncheck(ItemName)
+        ShowTip("VideoDodge non partira' piu' con Windows")
+    } else {
+        FileCreateShortcut A_ScriptFullPath, STARTUP_LNK, A_ScriptDir
+        MyMenu.Check(ItemName)
+        ShowTip("VideoDodge partira' con Windows")
+    }
 }

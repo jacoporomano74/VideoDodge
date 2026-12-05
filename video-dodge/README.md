@@ -25,4 +25,4 @@ In cima a `VideoDodge.ahk`: margine, distanza dai bordi, tasto di blocco, ecc.
 
 ## Avvio automatico
 
-`Win+R` → `shell:startup` → mettici un collegamento a `VideoDodge.ahk`.
+Clic destro sull'icona di VideoDodge nella barra delle applicazioni → Avvia con Windows.
