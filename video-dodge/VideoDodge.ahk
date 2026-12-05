@@ -25,22 +25,13 @@ global gLastSearch := 0
 
 A_IconTip := "VideoDodge - F12 accende/spegne"
 SetTimer CheckMouse, CHECK_MS
-ShowTip("VideoDodge attivo`nF12: on/off  ·  Ctrl+Alt+V: scegli finestra")
+ShowTip("VideoDodge attivo`nF12: on/off")
 
 ; F12 = accende / spegne
 F12:: {
     global gEnabled
     gEnabled := !gEnabled
     ShowTip(gEnabled ? "VideoDodge ON" : "VideoDodge OFF")
-}
-
-; Ctrl+Alt+V = memorizza la finestra sotto il mouse come "finestra video"
-^!v:: {
-    global gTarget
-    MouseGetPos , , &hwnd
-    root := DllCall("GetAncestor", "ptr", hwnd, "uint", 2, "ptr")
-    gTarget := root ? root : hwnd
-    ShowTip("Finestra memorizzata:`n" WinGetTitle(gTarget) "  [" WinGetProcessName(gTarget) "]")
 }
 
 CheckMouse() {
