@@ -83,9 +83,11 @@ local function check()
   -- look up the current Video Player window once per second:
   -- Cubase can recreate it (new project, video reloaded, window reopened),
   -- so we never trust an old window reference for long
-  if (not targetValid()) or (now - lastSearch >= 1) then
+  if now - lastSearch >= 1 then
     lastSearch = now
     target = findVideoWindow()
+  elseif not targetValid() then
+    target = nil
   end
   if not target then return end
 
