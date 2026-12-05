@@ -5,4 +5,4 @@ The Cubase Video Player window moves out of the way when your mouse gets close, 
 [GIF demo]
 
 - Windows → [windows/README.md](windows/README.md)
-- macOS → coming soon
+- macOS (beta, uses Hammerspoon, with an automatic installer) → [mac/README.md](mac/README.md)
