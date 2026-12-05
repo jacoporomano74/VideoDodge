@@ -1,38 +1,44 @@
 ; =====================================================================
-;  VideoDodge v0.1 - la finestra video di Cubase si sposta quando
-;  il mouse si avvicina. Tieni premuto CTRL per poterla prendere.
-;  Richiede AutoHotkey v2 (https://www.autohotkey.com)
+;  VideoDodge v0.1 - the Cubase video window moves away when the
+;  mouse gets close. Hold CTRL to grab it.
+;  Requires AutoHotkey v2 (https://www.autohotkey.com)
 ; =====================================================================
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 CoordMode "Mouse", "Screen"
 SetWinDelay -1
 
-; ---------------- IMPOSTAZIONI ----------------
-MARGIN      := 40     ; px: quanto vicino deve arrivare il mouse prima che la finestra scappi
-EDGE_PAD    := 10     ; px: distanza dai bordi dello schermo quando si sposta
-CHECK_MS    := 40     ; ogni quanti ms controllare il mouse
-COOLDOWN_MS := 350    ; pausa minima tra due spostamenti (evita "saltelli")
-HOLD_KEY    := "Ctrl" ; tasto che, tenuto premuto, blocca la finestra
-TITLE_REGEX := "i)^Video Player$"   ; titolo esatto della finestra video
-PROCESS_REGEX := "i)^(Cubase|Nuendo)" ; programma a cui appartiene
-; -----------------------------------------------
+; ---------------- SETTINGS ----------------
+MARGIN      := 40     ; px: how close the mouse can get before the window moves away
+EDGE_PAD    := 10     ; px: distance from the screen edges after moving
+CHECK_MS    := 40     ; how often (ms) to check the mouse position
+COOLDOWN_MS := 350    ; minimum pause between two moves (prevents "jumping")
+HOLD_KEY    := "Ctrl" ; key that, while held down, keeps the window still
+TITLE_REGEX := "i)^Video Player$"   ; exact title of the video window
+PROCESS_REGEX := "i)^(Cubase|Nuendo)" ; program the window belongs to
+; ------------------------------------------
 
 global gEnabled := true
-global gTarget := 0          ; finestra video trovata
+global gTarget := 0          ; video window found
 global gLastMove := 0
 global gLastSearch := 0
 
-A_IconTip := "VideoDodge - F12 accende/spegne"
+A_IconTip := "VideoDodge - F12 toggles on/off"
 SetTimer CheckMouse, CHECK_MS
 STARTUP_LNK := A_Startup "\VideoDodge.lnk"
+SETTINGS_DIR := A_AppData "\VideoDodge"
+SETTINGS_INI := SETTINGS_DIR "\settings.ini"
 A_TrayMenu.Add()
-A_TrayMenu.Add("Avvia con Windows", ToggleStartup)
+A_TrayMenu.Add("Start with Windows", ToggleStartup)
 if FileExist(STARTUP_LNK)
-    A_TrayMenu.Check("Avvia con Windows")
-ShowTip("VideoDodge attivo`nF12: on/off")
+    A_TrayMenu.Check("Start with Windows")
+; if autostart is on, refresh the shortcut (in case the file was moved)
+if FileExist(STARTUP_LNK)
+    SetStartup(true)
+FirstRunAsk()
+ShowTip("VideoDodge running`nF12: on/off")
 
-; F12 = accende / spegne
+; F12 = toggle on / off
 F12:: {
     global gEnabled
     gEnabled := !gEnabled
@@ -46,7 +52,7 @@ CheckMouse() {
     if GetKeyState(HOLD_KEY, "P")
         return
 
-    ; trova la finestra video se non ce l'abbiamo (max una ricerca al secondo)
+    ; find the video window if we don't have it yet (at most one search per second)
     if !(gTarget && WinExist("ahk_id " gTarget)) {
         gTarget := 0
         if (A_TickCount - gLastSearch < 1000)
@@ -57,7 +63,7 @@ CheckMouse() {
             return
     }
 
-    ; se la finestra e' attiva (ci hai cliccato sopra) o ridotta a icona, non fare niente
+    ; if the window is active (you clicked on it) or minimized, do nothing
     if WinActive("ahk_id " gTarget)
         return
     if (WinGetMinMax("ahk_id " gTarget) = -1)
@@ -71,7 +77,7 @@ CheckMouse() {
     if !InRect(mx, my, wx, wy, ww, wh, MARGIN)
         return
 
-    ; scegli l'angolo dello schermo piu' lontano dal mouse
+    ; pick the screen corner farthest from the mouse
     GetWorkArea(wx + ww // 2, wy + wh // 2, &L, &T, &R, &B)
     corners := [[L + EDGE_PAD, T + EDGE_PAD], [R - ww - EDGE_PAD, T + EDGE_PAD]
               , [L + EDGE_PAD, B - wh - EDGE_PAD], [R - ww - EDGE_PAD, B - wh - EDGE_PAD]]
@@ -124,14 +130,28 @@ ShowTip(msg) {
     SetTimer () => ToolTip(), -2000
 }
 
-ToggleStartup(ItemName, ItemPos, MyMenu) {
-    if FileExist(STARTUP_LNK) {
-        FileDelete STARTUP_LNK
-        MyMenu.Uncheck(ItemName)
-        ShowTip("VideoDodge non partira' piu' con Windows")
-    } else {
+SetStartup(enable) {
+    if enable {
         FileCreateShortcut A_ScriptFullPath, STARTUP_LNK, A_ScriptDir
-        MyMenu.Check(ItemName)
-        ShowTip("VideoDodge partira' con Windows")
+        A_TrayMenu.Check("Start with Windows")
+    } else {
+        if FileExist(STARTUP_LNK)
+            FileDelete STARTUP_LNK
+        A_TrayMenu.Uncheck("Start with Windows")
     }
+}
+
+ToggleStartup(ItemName, ItemPos, MyMenu) {
+    enable := !FileExist(STARTUP_LNK)
+    SetStartup(enable)
+    ShowTip(enable ? "VideoDodge will start with Windows" : "VideoDodge will no longer start with Windows")
+}
+
+FirstRunAsk() {
+    DirCreate SETTINGS_DIR
+    if (IniRead(SETTINGS_INI, "General", "AskedStartup", "0") = "1")
+        return
+    res := MsgBox("Do you want VideoDodge to start automatically with Windows?`n`nYou can change this anytime from the tray icon menu.", "VideoDodge", "YesNo Iconi")
+    SetStartup(res = "Yes")
+    IniWrite "1", SETTINGS_INI, "General", "AskedStartup"
 }
