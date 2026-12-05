@@ -57,20 +57,37 @@ local function targetValid()
   return ok and res
 end
 
+-- Without Accessibility permission Hammerspoon can't see or move windows:
+-- warn the user once and open the right settings page.
+local axWarned = false
+local function hasAccessibility()
+  if hs.accessibilityState() then
+    axWarned = false
+    return true
+  end
+  if not axWarned then
+    axWarned = true
+    hs.alert.show("VideoDodge needs Accessibility permission.\nTurn ON Hammerspoon in the settings that just opened,\nthen click the Hammerspoon icon → Reload Config.", 10)
+    hs.urlevent.openURL("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+  end
+  return false
+end
+
 local function check()
   if not enabled then return end
+  if not hasAccessibility() then return end
   if hs.eventtap.checkKeyboardModifiers()[cfg.holdKey] then return end
 
   local now = hs.timer.secondsSinceEpoch()
 
-  -- find the video window if we don't have it (at most once per second)
-  if not targetValid() then
-    target = nil
-    if now - lastSearch < 1 then return end
+  -- look up the current Video Player window once per second:
+  -- Cubase can recreate it (new project, video reloaded, window reopened),
+  -- so we never trust an old window reference for long
+  if (not targetValid()) or (now - lastSearch >= 1) then
     lastSearch = now
     target = findVideoWindow()
-    if not target then return end
   end
+  if not target then return end
 
   -- if the video window is focused (you clicked it) or minimized, do nothing
   local focused = hs.window.focusedWindow()
@@ -107,11 +124,22 @@ local function check()
   end
 end
 
+-- Debug helper: in the Hammerspoon Console type  require("VideoDodge").status()
+function M.status()
+  print("VideoDodge enabled: " .. tostring(enabled))
+  print("Accessibility: " .. tostring(hs.accessibilityState()))
+  print("Timer running: " .. tostring(M.timer and M.timer:running()))
+  local w = findVideoWindow()
+  print("Video Player window: " .. (w and ("id=" .. w:id()) or "not found"))
+  print("Remembered window: " .. (target and ("id=" .. tostring(pcall(function() return target:id() end) and target:id())) or "none"))
+end
+
 function M.start()
   M.timer = hs.timer.doEvery(cfg.interval, check)
 
   hs.hotkey.bind(cfg.toggleMods, cfg.toggleKey, function()
     enabled = not enabled
+    target, lastSearch, lastMove = nil, 0, 0  -- start fresh
     hs.alert.show(enabled and "VideoDodge ON" or "VideoDodge OFF")
   end)
 

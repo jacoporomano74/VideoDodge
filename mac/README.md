@@ -32,6 +32,8 @@ On Mac, VideoDodge runs inside Hammerspoon, a free and open-source app. You don'
 
 Nothing happens
 - Hammerspoon needs permission to move windows. Go to System Settings, then Privacy & Security, then Accessibility, and make sure Hammerspoon is turned on. Then click the Hammerspoon icon and **Reload Config**.
+- If Hammerspoon is already turned on but it still doesn't work (or works only sometimes): select Hammerspoon in the Accessibility list and remove it with the **−** button, then add it again with **+** (from Applications) and turn it on. Quit Hammerspoon and open it again.
+- VideoDodge shows a warning and opens these settings automatically when the permission is missing.
 
 install.command won't open
 - Open the Terminal app. Type bash followed by a space, drag **install.command** into the Terminal window, then press Enter.
